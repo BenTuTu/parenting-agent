@@ -5,8 +5,10 @@ import './Playground.css'
 /**
  * Playground：直接调用服务端 POST /api/agent/chat（SSE 流式）。
  *
- * API 地址优先级：页面「设置」里填写的值（localStorage） > 构建时 API_BASE > 同源。
- * 本地 `pnpm dev` 时同源的 /api 会被 Rspress 开发服务器代理到 http://localhost:3000。
+ * API 地址优先级：页面「设置」里填写的值（localStorage） > 构建时 API_BASE > 环境默认。
+ * 环境默认：线上（含 GitHub Pages）指向已部署的 https://babe.tujiehui.com；
+ * 本地打开文档站（localhost / 127.0.0.1）时留空走同源，由 Rspress dev server
+ * 把 /api 代理到 http://localhost:3000。
  *
  * 组件依赖 localStorage，只在浏览器端渲染（页面中用 <NoSSR> 包裹）。
  */
@@ -60,7 +62,15 @@ const EXAMPLES = [
 // html: false —— 模型输出中的 HTML 一律转义，避免 XSS
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
-const DEFAULT_API_BASE = __PLAYGROUND_API_BASE__
+const DEPLOYED_API_BASE = 'https://babe.tujiehui.com'
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
+
+// 线上文档站（GitHub Pages 等静态托管）没有后端，默认直连已部署的 Vercel 服务；
+// 本地打开文档站时留空走同源，交给 Rspress dev server 的 /api 代理。
+const isLocalHost =
+  typeof window !== 'undefined' && LOCAL_HOSTNAMES.has(window.location.hostname)
+
+const DEFAULT_API_BASE = isLocalHost ? '' : __PLAYGROUND_API_BASE__ || DEPLOYED_API_BASE
 
 const newSessionId = () => `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -179,7 +189,8 @@ export default function Playground() {
           const reason = err instanceof TypeError ? '无法连接到服务端' : String((err as Error)?.message ?? err)
           const hint =
             `> ⚠️ 请求失败：${reason}\n>\n` +
-            `> 请确认服务已启动（\`pnpm dev\`），并检查「设置」里的 API 地址：\`${endpoint}\``
+            `> 目标地址：\`${endpoint}\`\n>\n` +
+            `> 先访问 \`${endpoint.replace(/\/api\/agent\/chat$/, '/api/health')}\` 自检服务状态；本地开发请确认 \`pnpm dev\` 已启动，或在「⚙️ 设置」里改成可用的 API 地址。`
           patch(botId, (m) => ({
             ...m,
             status: 'error',

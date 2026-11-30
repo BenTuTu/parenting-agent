@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "functions": {
+    "src/server.ts": {
+      "includeFiles": "src/data/**",
+      "maxDuration": 300
+    }
+  }
+}

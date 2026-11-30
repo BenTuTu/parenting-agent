@@ -2,14 +2,14 @@
   "name": "parenting-agent",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "src/server.ts",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "cli": "tsx src/cli.ts",
     "chat": "FLOW_LOG=off tsx src/chat.tsx",
     "build": "tsc",
-    "start": "tsx src/server.js",
+    "start": "tsx src/server.ts",
     "smoke": "tsx test/smoke.ts"
   },
   "keywords": [],
@@ -31,5 +31,8 @@
     "@types/react": "^19.2.18",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

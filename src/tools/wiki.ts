@@ -81,6 +81,9 @@ function loadWiki(): WikiPage[] {
 
 const wikiPages = loadWiki();
 
+// 供 /api/health 之类的位置检查知识库是否被正确打包（Vercel 上 includeFiles 失效时会变成 0）
+export const wikiPageCount = wikiPages.length;
+
 export function searchWiki(
   keywords: string[],
   ageMonths?: number | null,

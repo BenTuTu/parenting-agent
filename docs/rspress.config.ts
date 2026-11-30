@@ -69,8 +69,12 @@ export default defineConfig({
   builderConfig: {
     source: {
       define: {
-        // Playground 默认 API 地址（构建时注入），例如 API_BASE=https://api.example.com pnpm build
-        __PLAYGROUND_API_BASE__: JSON.stringify(process.env.API_BASE ?? ''),
+        // Playground 默认 API 地址（构建时注入）：默认指向已部署的 Vercel 服务，
+        // 可用 API_BASE=https://api.example.com pnpm build 覆盖。
+        // 本地 localhost 打开文档站时 Playground 会忽略该值、改走同源代理。
+        __PLAYGROUND_API_BASE__: JSON.stringify(
+          process.env.API_BASE ?? 'https://babe.tujiehui.com',
+        ),
       },
     },
     server: {
